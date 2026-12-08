@@ -174,7 +174,14 @@ load_map:
     lda     r0
     cmp     mapId
     beq     :+
+
+    pha
+    lda     #<please_wait
+    ldx     #>please_wait
+    jsr     message
+    pla
     jsr     load_map_compressed
+    
 :   jmp     next_ops
 
 set_tile:
@@ -242,3 +249,6 @@ inc_ptr:
     bne     :+
     inc     script_ptr+1
 :   rts
+
+please_wait:
+    .byte   "Please wait...", 0

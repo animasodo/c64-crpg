@@ -19,6 +19,7 @@
 	.export		mapHeight
 	.export		mapBuffer
 	.export		warps, warp_x, warp_y, warp_script
+	.export		entities, entity_x, entity_y, entity_type
 	.export		script_blob, script_count, script_ptr_table, script_data
 	.export		itoa_buffer
 	.export		frameCount
@@ -70,20 +71,20 @@
 	player_parameters_end:
 
 		mapId:
-			.res	1,$00
+			.res	1
 
 	end_game_save:
 
 	camerax:
-		.res	1,$00
+		.res	1
 	cameray:
-		.res	1,$00
+		.res	1
 	mapWidth:
-		.res	1,$00
+		.res	1
 	mapHeight:
-		.res	1,$00
+		.res	1
 	mapBuffer:
-		.res	4096,$00
+		.res	4096
 
 	warps:
 		warp_x:
@@ -91,6 +92,13 @@
 		warp_y:
 			.res	8
 		warp_script:
+			.res	8
+	entities:
+		entity_x:
+			.res	8
+		entity_y:
+			.res	8
+		entity_type:
 			.res	8
 	
 	script_blob:
@@ -102,15 +110,15 @@
 			.res	512
 
 	itoa_buffer:
-		.res	7,$00
+		.res	7
 	frameCount:
-		.res	1,$00
+		.res	1
 	playerInput:
-		.res	1,$00
+		.res	1
 	lastKey:
-		.res	1,$00
+		.res	1
 	buffer_prompt:
-		.res	20,$00
+		.res	20
 
 .segment	"ZEROPAGE" : zeropage
 

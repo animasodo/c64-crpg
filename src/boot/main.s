@@ -26,41 +26,20 @@
 	set_sprite_multicolor $FF
 	set_sprite_multicolor_color WHITE, 0
 	set_sprite_multicolor_color BLUE, 1
-	set_sprite_color CYAN, 0
+	set_sprite_color RED, 0
 	set_sprite_visibility %00000001
 	set_sprite_x X_OFFSET+88, 0
-	set_sprite_y X_OFFSET+72, 0
-
-	; copy character sprites
-	ldy     #$3E
-:	lda     lizard_sprite_0,y
-	sta     $CC00,y
-	dey
-	bpl     :-
-
-	ldy     #$3E
-:	lda     lizard_sprite_1,y
-	sta     $CC40,y
-	dey
-	bpl     :-
-
-	ldy     #$3E
-:	lda     lizard_sprite_0_walking,y
-	sta     $CC80,y
-	dey
-	bpl     :-
-
-	ldy     #$3E
-:	lda     lizard_sprite_1_walking,y
-	sta     $CCC0,y
-	dey
-	bpl     :-
+	set_sprite_y Y_OFFSET+88, 0
 
 	lda     #$09
 	sta     playerx
 	lda     #$05
 	sta     playery
-	jsr     set_camera_sprite
+
+	set_sprite_pointer $CD00, 6
+	set_sprite_color LIGHT_RED, 6
+
+	jsr     set_camera
 	jsr     drawmap
 	jsr     init_irq
 

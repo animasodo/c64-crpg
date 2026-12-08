@@ -68,9 +68,11 @@ send_buffer_loop:
     lda     enc_tab,x ; super-encoded low nybble in A
     
     ; i wanna buy myself some time to here's some stuff to waste cycles
-    pha     ; 3 cycles
-    pla     ; 4 cycles
-	bit		$00 ; 3 cycles
+    ; pha     ; 3 cycles
+    ; pla     ; 4 cycles
+    nop
+    nop
+    nop
 
     ldx     VIA2_PRA
     bmi     end ; checking for an exit signal from ATN

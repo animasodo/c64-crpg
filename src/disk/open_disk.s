@@ -6,6 +6,7 @@
     .include		"cbm_kernal.inc"
     .include		"definitions.inc"
     .include        "manifest.inc"
+    .include        "macros.inc"
     
     DATA_OUT := $20 ; bit 5
     VIC_OUT  := $00 ; bits need to be on to keep VIC happy
@@ -37,6 +38,8 @@ open_disk:
 wait_for_disk_routine: ; we need to make sure our drive code is running before doing anything
 	bit     CIA2_PRA
 	bvs     wait_for_disk_routine
+
+    set_sprite_visibility 0 ; disable sprites to avoid issues
 
     rts
 

@@ -13,13 +13,13 @@
 
 .proc	scroll_text: near
 
-    lda     #<(SCREEN_AREA + (40 * 20) + 1)
+    lda     #<(SCREEN_AREA + (40 * 9) + 24)
     sta     lower_ptr
-    lda     #>(SCREEN_AREA + (40 * 20) + 1)
+    lda     #>(SCREEN_AREA + (40 * 9) + 24)
     sta     lower_ptr+1
-    lda     #<(SCREEN_AREA + (40 * 21) + 1)
+    lda     #<(SCREEN_AREA + (40 * 10) + 24)
     sta     upper_ptr
-    lda     #>(SCREEN_AREA + (40 * 21) + 1)
+    lda     #>(SCREEN_AREA + (40 * 10) + 24)
     sta     upper_ptr+1
     jsr     scroll_up ; first pass for characters
 
@@ -29,28 +29,28 @@
 clear_last_line_loop:
     sta     (lower_ptr),y
     iny
-    cpy     #HORIZONTAL_VIEW
+    cpy     #15
     bne     clear_last_line_loop
 
-    lda     #<(COLOR_AREA + (40 * 20) + 1)
+    lda     #<(COLOR_AREA + (40 * 9) + 24)
     sta     lower_ptr
-    lda     #>(COLOR_AREA + (40 * 20) + 1)
+    lda     #>(COLOR_AREA + (40 * 9) + 24)
     sta     lower_ptr+1
-    lda     #<(COLOR_AREA + (40 * 21) + 1)
+    lda     #<(COLOR_AREA + (40 * 10) + 24)
     sta     upper_ptr
-    lda     #>(COLOR_AREA + (40 * 21) + 1)
+    lda     #>(COLOR_AREA + (40 * 10) + 24)
     sta     upper_ptr+1
     jmp     scroll_up ; second pass for colors
 
 scroll_up:
-    ldx     #$03
+    ldx     #$0D
 outer_loop:
     ldy     #$00
 inner_loop:
     lda     (upper_ptr),y
     sta     (lower_ptr),y
     iny
-    cpy     #HORIZONTAL_VIEW
+    cpy     #15
     bne     inner_loop
 
     lda     lower_ptr

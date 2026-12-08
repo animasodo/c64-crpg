@@ -7,7 +7,7 @@
 ; ---------------------------------------------------------------
 
 	.autoimport	on
-	.importzp	idx16, byte0, byte1, byte2, byte3, uint0, ptr, arg0, arg1, tmp1, byte_in_sector, script_ptr, ptr3
+	.importzp	idx16, byte0, byte1, byte2, byte3, byte4, uint0, ptr, arg0, arg1, tmp1, byte_in_sector, script_ptr, ptr3
 	.export		load_map_compressed
 	.include	"c64.inc"
 	.include	"cbm_kernal.inc"
@@ -27,6 +27,7 @@
 	M = $4D
 	P = $50
 	WARP = $57
+	ENTITY = $45
 	SCRIPT = $53
 
 .segment	"CODE"
@@ -40,9 +41,10 @@ load_map_compressed:
 	length = byte2
 
 	warp_index = byte1
+	entity_index = byte2
 
-	script_index = byte2
-	multiplied_script_count = byte3
+	script_index = byte3
+	multiplied_script_count = byte4
 	
     sta     id
 	jsr     get_disk_location
@@ -143,7 +145,14 @@ done_while:
 	ldy		#$00
 :	sta		warps,y
 	iny
-	cpy		#8*5
+	cpy		#8*3
+	bne		:-
+
+	; clear entities
+	ldy		#$00
+:	sta		entities,y
+	iny
+	cpy		#8*3
 	bne		:-
 
 	; clear scripts
@@ -154,6 +163,7 @@ done_while:
 	bne		:-
 
 	sta		warp_index
+	sta		entity_index
 	sta		script_index
 
 	lda		#<(script_data)
@@ -174,6 +184,18 @@ entity_loop:
 	jsr		receive_byte
 	sta		warp_script,y
 	inc		warp_index
+	:
+
+	cmp		#ENTITY
+	bne		:+
+	ldy		entity_index
+	jsr		receive_byte
+	sta		entity_x,y
+	jsr		receive_byte
+	sta		entity_y,y
+	jsr		receive_byte
+	sta		entity_type,y
+	inc		entity_index
 	:
 
 	cmp		#SCRIPT
@@ -214,7 +236,7 @@ script_data_loop: ; the actual scripts
 	jmp		script_data_loop
 
 done:
+	set_sprite_visibility $FF ; reenable sprites
     cli
-
     lda     #15
     jmp     CLOSE

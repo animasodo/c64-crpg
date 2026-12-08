@@ -6,6 +6,7 @@
     .include		"cbm_kernal.inc"
     .include		"definitions.inc"
     .include        "manifest.inc"
+    .include        "macros.inc"
 
     ATN_OUT := $08 ; bit 3
     DATA_OUT := $20 ; bit 5
@@ -39,6 +40,7 @@ get_rest_loop:
 	jmp     block_loop
 
 success:
+    set_sprite_visibility $FF ; reenable sprites
     cli
     lda     #15
     jmp     CLOSE

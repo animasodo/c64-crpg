@@ -1,26 +1,18 @@
 {
-    "width": 48,
+    "width": 32,
     "height": 32,
     "warps": [
         {
-            "x": 13,
-            "y": 13,
-            "script": "goto_little_room"
-        },
-        {
-            "x": 37,
-            "y": 5,
-            "script": "go_back_outside"
-        },
-        {
-            "x": 20,
+            "x": 9,
             "y": 7,
             "script": "goto_castle"
-        },
+        }
+    ],
+    "entities": [
         {
-            "x": 8,
-            "y": 8,
-            "script": "give_welcome"
+            "x": 10,
+            "y": 10,
+            "type": "static"
         }
     ]
 }

@@ -8,6 +8,7 @@
 	.include        "cbm_kernal.inc"
 	.include        "definitions.inc"
 	.include        "macros.inc"
+	.include		"manifest.inc"
 
 ; ------------------------------------------------------------------------
 ; startup code
@@ -83,6 +84,38 @@ correct:
 	lda		#$00
 	sta		playerInput
 	sta		direction
+
+	; load player sprites
+	; destination
+	lda     #<$CC00
+    sta     ptr1
+	lda     #>$CC00
+    sta     ptr1+1
+    ; length
+    lda     #<PLAYER_MINOTAUR_SPRITE_SIZE
+    sta     ptr2
+    lda     #>PLAYER_MINOTAUR_SPRITE_SIZE
+    sta     ptr2+1
+
+	lda		#PLAYER_MINOTAUR_SPRITE_TRACK
+	ldx		#PLAYER_MINOTAUR_SPRITE_SECTOR
+    jsr     load_from_ts
+
+	; load entity sprite
+	; destination
+	lda     #<$CD00
+    sta     ptr1
+	lda     #>$CD00
+    sta     ptr1+1
+    ; length
+    lda     #<ENTITY_SPRITE_SIZE
+    sta     ptr2
+    lda     #>ENTITY_SPRITE_SIZE
+    sta     ptr2+1
+
+	lda		#ENTITY_SPRITE_TRACK
+	ldx		#ENTITY_SPRITE_SECTOR
+    jsr     load_from_ts
 
 	; initialize player properties
 	ldy		#<(player_parameters_end - player_parameters)

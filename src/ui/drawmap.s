@@ -9,8 +9,8 @@
 	.include	"c64.inc"
 	.include	"cbm_kernal.inc"
 
-	HEIGHT = $09
-	WIDTH = $0D
+	HEIGHT = $0B
+	WIDTH = $0B
 	X_OFFSET = $18
 	Y_OFFSET = $32
 
@@ -47,8 +47,8 @@ color:
 	row_OOB = byte3
 
 	visibility_mask = byte4
-	door_sprite_counter = byte5
-	door_index = idx8
+	entity_sprite_counter = byte5
+	entity_index = idx8
 
 	; init stuff
 	lda     CURS_X
@@ -202,96 +202,98 @@ xloop_done:
 	
 yloop_done:
 
-	; i will likely repurpose all this code for npcs in the future
+	; npc stuff
+	
+	lda		#$00
+	sta		visibility_mask
+	sta		entity_sprite_counter
+	sta		entity_index
+entity_check_loop:
+	lda     entity_index
+	cmp     #$08
+	bne		:+
+	jmp		entity_loop_done
+	:
 
-; 	lda		#$00
-; 	sta		visibility_mask
-; 	sta		door_sprite_counter
-; 	sta		door_index
-; door_check_loop:
-; 	lda     door_index
-; 	cmp     #$08
-; 	bne		:+
-; 	jmp		door_loop_done
-; 	:
-; 
-; 	tay
-; 	lda		_doors_x,y
-; 	beq		skip_door			; skip if doors.x[door_index] == 0
-; 	lda		_doors_y,y
-; 	beq		skip_door			; skip if doors.y[door_index] == 0
-; 
-; 	lda		door_sprite_counter
-; 	cmp		#$02
-; 	bcs		door_loop_done		; end if no more sprites can be allocated
-; 	
-; 	lda		_cameray
-; 	clc
-; 	adc		#HEIGHT
-; 	sta		tmp1
-; 	lda		_doors_y,y
-; 	cmp		tmp1
-; 	bcs		skip_door
-; 	cmp		_cameray
-; 	bcc		skip_door
-; 
-; 	lda		_camerax
-; 	clc
-; 	adc		#WIDTH
-; 	sta		tmp1
-; 	lda		_doors_x,y
-; 	cmp		tmp1
-; 	bcs		skip_door
-; 	cmp		_camerax
-; 	bcc		skip_door
-; 
-; 	; set sprite x
-; 	lda     door_sprite_counter
-;     asl     a
-; 	tax
-; 
-; 	lda		_doors_x,y
-; 	sec
-; 	sbc		_camerax
-; 	asl		a
-; 	asl		a
-; 	asl		a
-; 	asl		a
-; 	clc
-; 	adc		#X_OFFSET+8
-; 	sta		$D00C,x
-; 
-; 	; set sprite y
-; 	lda		_doors_y,y
-; 	sec
-; 	sbc		_cameray
-; 	asl		a
-; 	asl		a
-; 	asl		a
-; 	asl		a
-; 	clc
-; 	adc		#Y_OFFSET+8
-; 	sta		$D00D,x
-; 
-; 	; set temp visibility
-; 	lda		#%01000000
-; 	ldy		door_sprite_counter
-; 	beq     :+
-; 	asl     a					; %10000000 for sprite 7
-; 	:
-; 	ora     visibility_mask
-; 	sta     visibility_mask
-; 
-; 	inc		door_sprite_counter
-; skip_door:
-; 	inc		door_index
-; 	jmp		door_check_loop
-; 	
-; door_loop_done:
-; 	lda		$D015
-; 	and		#%00111111
-; 	ora		visibility_mask
-; 	sta		$D015
+	tay
+	lda		entity_x,y
+	beq		skip_entity			; skip if entity.x[entity_index] == 0
+	lda		entity_y,y
+	beq		skip_entity			; skip if entity.y[entity_index] == 0
+
+	lda		entity_sprite_counter
+	cmp		#$02
+	bcs		entity_loop_done		; end if no more sprites can be allocated
+	
+	lda		cameray
+	clc
+	adc		#HEIGHT
+	sta		tmp1
+	lda		entity_y,y
+	cmp		tmp1
+	bcs		skip_entity
+	cmp		cameray
+	bcc		skip_entity
+
+	lda		camerax
+	clc
+	adc		#WIDTH
+	sta		tmp1
+	lda		entity_x,y
+	cmp		tmp1
+	bcs		skip_entity
+
+	cmp		camerax
+	bcc		skip_entity
+	
+
+	; set sprite x
+	lda     entity_sprite_counter
+    asl     a
+	tax
+
+	lda		entity_x,y
+	sec
+	sbc		camerax
+	asl		a
+	asl		a
+	asl		a
+	asl		a
+	clc
+	adc		#X_OFFSET+8
+	sta		VIC_SPR6_X,x
+
+	; set sprite y
+	lda		entity_y,y
+	sec
+	sbc		cameray
+	asl		a
+	asl		a
+	asl		a
+	asl		a
+	clc
+	adc		#Y_OFFSET+8
+	sta		VIC_SPR6_Y,x
+
+	; set temp visibility
+	lda		#%01000000
+	ldy		entity_sprite_counter
+	beq     :+
+	asl     a					; %10000000 for sprite 7
+	:
+	ora     visibility_mask
+	sta     visibility_mask
+
+	inc		entity_sprite_counter
+skip_entity:
+	inc		entity_index
+	jmp		entity_check_loop
+	
+entity_loop_done:
+	lda		VIC_SPR_ENA
+	and		#%00111111
+	ora		visibility_mask
+	sta		VIC_SPR_ENA
 
 end:
 	cli							; restore interrupt

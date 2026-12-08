@@ -28,7 +28,7 @@ receive_byte:
 :   bit     CIA2_PRA
 	bvc     :- ; wait for CLK=0 (inverted read!)
 
-	ldy     ptr2
+	ldx     ptr2
     bne     :+
     dec     ptr2+1
 :   dec     ptr2
@@ -61,8 +61,8 @@ wait_raster_end:
 	lsr     ; move everything down (bits 0-5)
 	eor     CIA2_PRA ; get last 2 bits, now 0-7 are populated
 
-	ldy     #VIC_OUT | DATA_OUT ; CLK=0 DATA=1
-	sty     CIA2_PRA ; not ready anymore
+	ldx     #VIC_OUT | DATA_OUT ; CLK=0 DATA=1
+	stx     CIA2_PRA ; not ready anymore
 	clc
 
     rts

@@ -46,13 +46,16 @@
 	cmp		#$10
 	bcs		end_up
 
-; 	ldx		playerx
-; 	ldy		playery
-; 	dey
-; 	jsr		find_door
-; 	bpl		end_up
+; find entitys
+	ldx		playerx
+	ldy		playery
+	dey
+	jsr		find_entity
+	bpl		end_up
 
 	dec		playery
+	lda		#<north_msg
+	ldx		#>north_msg
 	jmp		continue
 
 end_up:
@@ -75,13 +78,16 @@ skip_up:
 	cmp		#$10
 	bcs		end_down
 
-; 	ldx		playerx
-; 	ldy		playery
-; 	iny
-; 	jsr		find_door
-; 	bpl		end_down
+; find entity
+	ldx		playerx
+	ldy		playery
+	iny
+	jsr		find_entity
+	bpl		end_down
 
 	inc		playery
+	lda		#<south_msg
+	ldx		#>south_msg
 	jmp		continue
 
 end_down:
@@ -104,13 +110,16 @@ skip_down:
 	cmp		#$10
 	bcs		end_left
 
-; 	ldx		playerx
-; 	dex
-; 	ldy		playery
-; 	jsr		find_door
-; 	bpl		end_left
+; find entity
+	ldx		playerx
+	dex
+	ldy		playery
+	jsr		find_entity
+	bpl		end_left
 
 	dec		playerx
+	lda		#<west_msg
+	ldx		#>west_msg
 	jmp		continue
 
 end_left:
@@ -133,13 +142,16 @@ skip_left:
 	cmp		#$10
 	bcs		end_right
 
-; 	ldx		playerx
-; 	inx
-; 	ldy		playery
-; 	jsr		find_door
-; 	bpl		end_right
+; find entity
+	ldx		playerx
+	inx
+	ldy		playery
+	jsr		find_entity
+	bpl		end_right
 
 	inc		playerx
+	lda		#<east_msg
+	ldx		#>east_msg
 	jmp		continue
 
 end_right:
@@ -148,26 +160,27 @@ end_key:
 	jmp		end_warp
 
 continue:
+	jsr		message
 
 	; set sprite direction
 	lda		direction
-	cmp		#NORTH
+	cmp		#SOUTH
 	beq		:+
 	cmp		#EAST
 	beq		:+
-	; SOUTH/WEST
-	; POKE(0xCBF8 + index, (pointer - 0xC000) / 64)
-	lda		#($CC80 - $C000) / 64
-	sta		$CBF8 + 0
-	jmp		skip_sprite_1
-	:
-	; NORTH/EAST
+	; NORTH/WEST
 	; POKE(0xCBF8 + index, (pointer - 0xC000) / 64)
 	lda		#($CCC0 - $C000) / 64
 	sta		$CBF8 + 0
+	jmp		skip_sprite_1
+	:
+	; SOUTH/EAST
+	; POKE(0xCBF8 + index, (pointer - 0xC000) / 64)
+	lda		#($CC40 - $C000) / 64
+	sta		$CBF8 + 0
 skip_sprite_1:
 
-	ldy		#$05
+	ldy		#$04
 	jsr		delay_frames
 
 	ldy		#$00
@@ -188,28 +201,40 @@ skip_warp:
 	bne		warp_check
 end_warp:
 
-	jsr		set_camera_sprite
+	jsr		set_camera
 	show_direction
 	jsr		drawmap
 
 	; set sprite direction
 	lda		direction
-	cmp		#NORTH
+	cmp		#SOUTH
 	beq		:+
 	cmp		#EAST
 	beq		:+
-	; SOUTH/WEST
+	; NORTH/WEST
 	; POKE(0xCBF8 + index, (pointer - 0xC000) / 64)
-	lda		#($CC00 - $C000) / 64
+	lda		#($CC80 - $C000) / 64
 	sta		$CBF8 + 0
 	jmp		skip_sprite_2
 	:
-	; NORTH/EAST
+	; SOUTH/EAST
 	; POKE(0xCBF8 + index, (pointer - 0xC000) / 64)
-	lda		#($CC40 - $C000) / 64
+	lda		#($CC00 - $C000) / 64
 	sta		$CBF8 + 0
 skip_sprite_2:
+
+	ldy		#$02
+	jsr		delay_frames
 
 	rts
 
 .endproc
+
+north_msg:
+	.byte	"North", 0
+south_msg:
+	.byte	"South", 0
+west_msg:
+	.byte	"West", 0
+east_msg:
+	.byte	"East", 0

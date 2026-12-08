@@ -22,68 +22,67 @@
 
 	ldy		#0
 	ldx		#0
-	lda     #40
+	lda     #24
 	sta		arg0
-	lda     #25
 	sta		arg1
 	jsr     draw_box_border
 
-	ldy		#27
+	ldy		#23
 	ldx		#0
-	lda     #13
+	lda     #17
 	sta		arg0
-	lda     #25
+	lda     #9
 	sta		arg1
 	jsr     draw_box_border
 
-	ldy		#0
-	ldx		#19
-	lda     #28
+	ldy		#23
+	ldx		#8
+	lda     #17
 	sta		arg0
-	lda     #6
+	lda     #16
 	sta		arg1
 	jsr     draw_box_border
 
 	lda     #$07
 	sta     CHARCOLOR
 
-	ldy		#29
+	ldy		#25
 	ldx		#0
 	jsr		goto
 	lda     #<(playerName)
 	ldx     #>(playerName)
 	jsr     print
 
-	ldy		#29
+	ldy		#25
 	ldx		#2
 	jsr		goto
 	lda     #<(health_str)
 	ldx     #>(health_str)
 	jsr     print
 
-	ldy		#29
-	ldx		#4
+	ldy		#25
+	ldx		#3
 	jsr		goto
 	lda     #<(stamina_str)
 	ldx     #>(stamina_str)
 	jsr     print
 
-	ldy		#29
-	ldx		#6
+	ldy		#25
+	ldx		#4
 	jsr		goto
 	lda     #<(power_str)
 	ldx     #>(power_str)
 	jsr     print
 
-	ldy		#29
-	ldx		#8
+	ldy		#25
+	ldx		#5
 	jsr		goto
 	lda     #<(exp_str)
 	ldx     #>(exp_str)
 	jsr     print
 
-	ldy		#29
-	ldx		#10
+	ldy		#25
+	ldx		#6
 	jsr		goto
 	lda     #<(gold_str)
 	ldx     #>(gold_str)

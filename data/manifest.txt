@@ -1,5 +1,8 @@
-chrset data/chrset 17:0 u
+chrset build/resources/chrset.bin 17:0 u
 disk_seek build/resources/disk_routine.prg 18:18 u
+player_minotaur_sprite build/resources/sprites/player_minotaur.bin 2:0 u
+entity_sprite build/resources/sprites/entity.bin 2:2 u
+
 main build/resources/crpg.prg auto
 overworld build/resources/maps/overworld.bin auto
 castle build/resources/maps/castle.bin auto

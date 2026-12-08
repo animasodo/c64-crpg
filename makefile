@@ -13,6 +13,7 @@ SRC_DIR     := src
 LOADER_DIR  := loader
 DATA_DIR    := data
 MAP_DIR     := $(DATA_DIR)/maps
+SPRITE_DIR  := $(DATA_DIR)/sprites
 SCRIPT_OUT_DIR := $(BUILD_RES)/scripts
 MANIFEST    := $(DATA_DIR)/manifest.txt
 MANIFEST_INC:= $(BUILD_RES)/manifest.inc
@@ -35,7 +36,9 @@ CC1541      := cc1541
 MAPP        := mapp
 PACK-ASSETS := pack-assets
 MANIFEST-GEN:= manifest-gen
-BYTECODE-COMP:= bytecode-comp
+BYTECODE-COMP := bytecode-comp
+SPRITE-CONVERTER := sprite-converter
+CHARSET-CONVERTER := charset-converter
 EMU         := x64sc
 
 # -------------------------------------------------
@@ -65,6 +68,7 @@ BOOT_COUNT  := 1
 SOURCES      := $(wildcard $(SRC_DIR)/*.s) $(wildcard $(SRC_DIR)/*/*.s)
 LOADER_SOURCES := $(wildcard $(LOADER_DIR)/*.s)
 MAP_FILES    := $(wildcard $(MAP_DIR)/*.bin)
+SPRITE_FILES := $(wildcard $(SPRITE_DIR)/*.spm)
 
 # -------------------------------------------------
 # Objects
@@ -82,10 +86,22 @@ PROC_MAP_DIR   := $(BUILD_RES)/maps
 PROC_MAP_FILES := $(patsubst $(MAP_DIR)/%.bin,$(PROC_MAP_DIR)/%.bin,$(MAP_FILES))
 
 # -------------------------------------------------
+# Processed Sprites
+# -------------------------------------------------
+PROC_SPRITE_DIR := $(BUILD_RES)/sprites
+PROC_SPRITE_FILES := $(patsubst $(SPRITE_DIR)/%.spm,$(PROC_SPRITE_DIR)/%.bin,$(SPRITE_FILES))
+
+# -------------------------------------------------
 # Compiled scripts (one per map, same basename)
 # -------------------------------------------------
 SCRIPT_BINS  := $(patsubst $(MAP_DIR)/%.bin,$(SCRIPT_OUT_DIR)/%.scr,$(MAP_FILES))
 SCRIPT_NAMES := $(patsubst $(MAP_DIR)/%.bin,$(SCRIPT_OUT_DIR)/%.names,$(MAP_FILES))
+
+# -------------------------------------------------
+# Other assets
+# -------------------------------------------------
+CHRSET_PNG   := $(DATA_DIR)/chrset.png
+CHRSET_BIN   := $(BUILD_RES)/chrset.bin
 
 # -------------------------------------------------
 # Housekeeping
@@ -99,7 +115,7 @@ all: $(DISK)
 # -------------------------------------------------
 # Object files
 # -------------------------------------------------
-$(MANIFEST_INC): $(MANIFEST) $(PROC_MAP_FILES)
+$(MANIFEST_INC): $(MANIFEST) $(PROC_MAP_FILES) $(PROC_SPRITE_FILES) $(CHRSET_BIN) $(DSK_RTN_OUT)
 	@printf "MANIFEST-GEN: creating %s\n" "$@"
 	$(Q)$(MANIFEST-GEN) "$(MANIFEST)" "$(MANIFEST_INC)" -t $(BOOT_TRACK) -s $(BOOT_SECTOR)
 
@@ -154,16 +170,30 @@ $(PROC_MAP_DIR)/%.bin: $(MAP_DIR)/%.bin $(MAP_DIR)/%.json $(SCRIPT_OUT_DIR)/%.sc
 	$(Q)$(MAPP) "$<" -j "$(MAP_DIR)/$*.json" -s "$(SCRIPT_OUT_DIR)/$*.scr" -n "$(SCRIPT_OUT_DIR)/$*.names" -o "$@"
 
 # -------------------------------------------------
+# Other
+# -------------------------------------------------
+$(CHRSET_BIN): $(CHRSET_PNG)
+	@mkdir -p $(dir $@)
+	@printf "CHARSET-CONVERTER:  %s\n" "$<"
+	$(Q)$(CHARSET-CONVERTER) "$<" -o "$@"
+
+# -------------------------------------------------
+# Sprites
+# -------------------------------------------------
+$(PROC_SPRITE_DIR)/%.bin: $(SPRITE_DIR)/%.spm
+	@mkdir -p $(dir $@)
+	@printf "SPRITE-CONVERTER:  %s\n" "$<"
+	$(Q)$(SPRITE-CONVERTER) "$<" -o "$@" -p
+
+# -------------------------------------------------
 # Disk image
 # -------------------------------------------------
-$(PRE_DISK): $(LOADER_OUT) $(MAIN_OUT) $(PROC_MAP_FILES)
+$(PRE_DISK): $(LOADER_OUT) $(MAIN_OUT)
 	@printf "CC1541: creating %s\n" "$@"
-	$(Q)$(CC1541) -n "$(TARGET)" -i "jay" \
-		-f "$(LOADER_NAME)" -w $(LOADER_OUT) \
-		$(PRE_DISK)
+	$(Q)$(CC1541) -n "$(TARGET)" -i "jay" -f "$(LOADER_NAME)" -w $(LOADER_OUT) $(PRE_DISK)
 
 # final disk with all the hidden data packed in
-$(DISK): $(PRE_DISK) $(MANIFEST) $(PROC_MAP_FILES) $(DSK_RTN_OUT)
+$(DISK): $(PRE_DISK) $(MANIFEST) $(PROC_MAP_FILES) $(PROC_SPRITE_FILES) $(DSK_RTN_OUT) $(CHRSET_BIN)
 	@printf "PACK-ASSETS: creating %s\n" "$@"
 	$(Q)$(PACK-ASSETS) "$(PRE_DISK)" "$@" "$(MANIFEST)" -t $(BOOT_TRACK) -s $(BOOT_SECTOR) -c $(BOOT_COUNT) -x
 

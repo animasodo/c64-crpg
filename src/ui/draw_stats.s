@@ -18,8 +18,8 @@
 	sta		CHARCOLOR
 	sty		byte7
 
-	ldx		#3
-	ldy		#30
+	ldx		#2
+	ldy		#33
 	jsr		goto
 
 	lda		#<(playerHealth)
@@ -27,8 +27,8 @@
 	jsr		utoa_8
 	jsr		print
 
-	ldx		#5
-	ldy		#30
+	ldx		#3
+	ldy		#33
 	jsr		goto
 
 	lda		#<(playerStamina)
@@ -36,8 +36,8 @@
 	jsr		utoa_8
 	jsr		print
 
-	ldx		#7
-	ldy		#30
+	ldx		#4
+	ldy		#33
 	jsr		goto
 
 	lda		#<(playerPower)
@@ -45,8 +45,8 @@
 	jsr		utoa_8
 	jsr		print
 
-	ldx		#9
-	ldy		#30
+	ldx		#5
+	ldy		#33
 	jsr		goto
 
 	lda		#<(playerExp)
@@ -54,8 +54,8 @@
 	jsr		utoa_16
 	jsr		print
 
-	ldx		#11
-	ldy		#30
+	ldx		#6
+	ldy		#33
 	jsr		goto
 
 	lda		#<(gold)

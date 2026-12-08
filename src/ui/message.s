@@ -20,8 +20,8 @@
 	ldy     #$01
 	sty		CHARCOLOR
 
-	ldy     #$01
-	ldx     #$17
+	ldy     #$18
+	ldx     #$16
 	jsr     goto
 	jsr		scroll_text
 
